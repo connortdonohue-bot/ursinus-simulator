@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#98012E">
+<title>Ursinus Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<!-- three.js from a pinned CDN through an import map: plain ES modules, no build step. Vendor it locally to ship. -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+  /* Brand: Ursinus Red #98012E and Spirited Gold #FCB034 lead, Black and White support.
+     Anton (web stand-in for Druk) for all-caps display type; Oak Sans for UI and body text. */
+  @font-face { font-family: 'Oak Sans'; src: url(fonts/OakSans-Regular.ttf) format('truetype'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Oak Sans'; src: url(fonts/OakSans-SemiBold.ttf) format('truetype'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'Oak Sans'; src: url(fonts/OakSans-Bold.ttf) format('truetype'); font-weight: 700; font-display: swap; }
+  :root { --red: #98012E; --gold: #FCB034; --black: #000; --white: #fff; --gray: #58595B;
+          --display: 'Anton', 'Druk', Impact, sans-serif; --body: 'Oak Sans', system-ui, sans-serif; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--red); font: 14px/1.45 var(--body); color: var(--black);
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+  /* title / loading screen: plain HTML so it paints before any JavaScript runs */
+  #loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px;
+    background: var(--red); color: var(--white); text-align: center; transition: opacity .6s; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading h1 { margin: 0; font: 400 clamp(48px, 11vw, 128px)/0.92 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+  #loading h1 span { display: block; color: var(--gold); }
+  #loading .sub { margin: 0; font-weight: 600; font-size: 16px; max-width: 34em; opacity: .95; }
+  #loading .track { width: min(320px, 70vw); height: 4px; background: rgb(255 255 255 / .25); overflow: hidden; }
+  #bar { height: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); transition: transform .3s; }
+  #status { min-height: 1.4em; opacity: .85; max-width: 340px; font-size: 13px; }
+  #loading.error #status { opacity: 1; color: var(--gold); font-weight: 600; }
+  #start { display: none; font: 400 26px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; padding: 14px 34px 12px;
+    background: var(--gold); color: var(--black); border: 0; border-radius: 3px; cursor: pointer; }
+  #start:hover { background: var(--white); }
+  #loading.ready #start { display: block; }
+  #loading.ready .track, #loading.ready #status { display: none; }
+  #loading .keys { font-size: 13px; opacity: .85; }
+  #loading .keys b { font-weight: 700; color: var(--gold); }
+  .touch #loading .keys.desk, #loading .keys.phone { display: none; }
+  .touch #loading .keys.phone { display: block; }
+  #loading .tag { position: absolute; bottom: 14px; left: 0; right: 0; font-size: 11px; opacity: .7; }
+
+  /* HUD */
+  .hud { position: fixed; pointer-events: none; }
+  #place { top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 7px 16px 5px;
+    background: var(--red); color: var(--white); border-bottom: 3px solid var(--gold);
+    font: 400 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; }
+  #place:empty { display: none; }
+  #hint { left: 12px; bottom: 12px; padding: 6px 10px; background: rgb(0 0 0 / .55); color: var(--white); border-radius: 3px; font-size: 12px; }
+  #hint b { color: var(--gold); }
+  .touch #hint { display: none; }
+  #credit { right: 0; bottom: 0; padding: 3px 8px; background: rgb(255 255 255 / .7); font-size: 10px; border-radius: 3px 0 0 0; }
+  #minimap { top: max(12px, env(safe-area-inset-top)); right: 12px; width: 150px; height: 150px; border-radius: 50%;
+    border: 3px solid var(--red); box-shadow: 0 0 0 2px var(--gold); background: #eef0e6; }
+  .touch #minimap { width: 110px; height: 110px; }
+  .touch #place { left: 12px; transform: none; font-size: 18px; max-width: calc(100vw - 150px); }
+  .touch #credit { font-size: 8px; }
+
+  /* touch controls (only on touch devices) */
+  #stick, .tbtn { display: none; }
+  .touch .tbtn { display: grid; }
+  #stick { position: fixed; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; pointer-events: none;
+    background: rgb(0 0 0 / .18); border: 2px solid rgb(255 255 255 / .6); }
+  #stick.on { display: block; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: var(--gold); opacity: .9; }
+  .tbtn { position: fixed; place-content: center; width: 68px; height: 68px; border-radius: 50%; border: 0; padding: 0;
+    background: rgb(152 1 46 / .85); color: var(--white); font: 400 15px/1 var(--display); text-transform: uppercase; letter-spacing: .03em;
+    box-shadow: 0 0 0 2px var(--gold); }
+  .tbtn.active { background: var(--gold); color: var(--black); }
+  #btn-jump { right: max(20px, env(safe-area-inset-right)); bottom: max(28px, env(safe-area-inset-bottom)); }
+  #btn-run { right: calc(max(20px, env(safe-area-inset-right)) + 84px); bottom: max(28px, env(safe-area-inset-bottom)); width: 56px; height: 56px; font-size: 13px; }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0"></canvas>
+<div id="place" class="hud"></div>
+<canvas id="minimap" class="hud" width="300" height="300"></canvas>
+<div id="hint" class="hud">Click to look · <b>WASD</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>Esc</b> mouse</div>
+<div id="credit" class="hud">© OpenStreetMap contributors</div>
+<div id="stick"><div id="knob"></div></div>
+<button id="btn-run" class="tbtn">Run</button>
+<button id="btn-jump" class="tbtn">Jump</button>
+<div id="loading">
+  <h1>Ursinus <span>Simulator</span></h1>
+  <p class="sub">Walk the campus in Collegeville, Pennsylvania, from Schellhase Commons to Patterson Field.</p>
+  <div class="track"><div id="bar"></div></div><div id="status">Loading</div>
+  <button id="start">Start exploring</button>
+  <div class="keys desk"><b>WASD</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>Mouse</b> look</div>
+  <div class="keys phone">Left thumb: walk · Right thumb: look</div>
+  <div class="tag">Prototype · Map data © OpenStreetMap contributors</div>
+</div>
+<script>if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) document.addEventListener('DOMContentLoaded', () => document.body.classList.add('touch'));</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

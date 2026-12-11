@@ -1,0 +1,13 @@
+{
+  "_about": "Hand fixes applied by tools/ursinus_names.py after fetch_campus.py. Keys are OSM ids. 'st' is the wall style (see palette.styles in src/look.js). Every value marked in _note as a guess needs checking against photos or LiDAR.",
+  "buildings": {
+    "w244908909": { "name": "Beardwood, Paisley and Stauffer Halls", "_note": "one OSM footprint covers all three halls" },
+    "w244908892": { "name": "The Quad: Brodbeck, Curtis and Wilkinson", "_note": "one OSM footprint covers the Quad" },
+    "w244903357": { "st": "marble", "h": 15, "_note": "Pennsylvania blue marble (archive). Height a guess" },
+    "w244908911": { "st": "stone", "_note": "Myrin Library is stone (confirmed); colour a guess" },
+    "w244910130": { "st": "stone", "_note": "Berman: stone 1921 library building; colour a guess" },
+    "w244908932": { "st": "stone", "_note": "Kaleidoscope: local stone and copper panels; colour a guess" },
+    "w1255050687": { "st": "mica", "_note": "Schellhase: mica-stone gables and metal panels; colour a guess" },
+    "w1255050689": { "h": 12, "_note": "field house / tennis building; OSM gave no height, 12 m a guess" }
+  }
+}
