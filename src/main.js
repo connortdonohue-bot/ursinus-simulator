@@ -118,7 +118,7 @@ async function main() {
   $('loading').classList.add('ready');
   const start = () => { $('loading').classList.add('done'); if (!phone) canvas.requestPointerLock?.(); canvas.focus(); };
   $('start').addEventListener('click', start);
-  if (params.has('nostart')) start();
+  if (params.has('nostart')) { start(); $('loading').style.display = 'none'; }
 }
 
 main().catch(e => { console.error(e); if (!$('loading').classList.contains('error')) fail(`Something went wrong: ${e.message}`); });

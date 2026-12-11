@@ -16,15 +16,25 @@ export const palette = {
   // buildings (extruded OSM footprints)
   wall: '#d9cfbd',        // town default: painted clapboard and stucco (guess)
   wallJitter: 0.05,
-  styles: {               // per-building wall styles, set by "st" in data/ursinus-fixes.json or the "c" campus flag
-    brick: '#9a4a37',     // Olin, Wismer and the dorms are brick (Connor); hex a guess
-    marble: '#7f8a8c',    // Bomberger's Pennsylvania blue marble (archive)
-    stone: '#8f8676',     // local mica-schist stone, matched across campus (Schellhase architects)
-    mica: '#8f8676',
+  styles: {               // per-building wall styles ("st" in data/ursinus-fixes.json); colours eyeballed from the
+                          // official interactive campus tour. Campus buildings with no style get fieldstone.
+    fieldstone: '#7f6b5a', // brown fieldstone: BPS, the Quad, Ritter
+    graystone: '#a39f96',  // Bomberger's light grey rough stone
+    graystone2: '#8a8074', // Berman
+    tanstone: '#b5a689',   // Myrin, Pfahler
+    kaleido: '#8f8b83',    // Kaleidoscope
+    slate: '#5e6266',      // Schellhase's dark slate stone
+    glass: '#d4d8da',      // Wismer: white panels between big glass walls
+    brick: '#9a4a37',      // Olin
+    brick2: '#a3583b',     // Reimert's orange-red brick
+    precast: '#d6cdbb',    // Bakes Center
+    idc: '#8e4f3a',        // IDC: red-brown brick with glass
+    flytower: '#7c6f62',   // Kaleidoscope's fly tower
   },
+  glassy: ['glass', 'idc'],       // styles drawn with near-continuous glazing
   houses: ['#e9e3d3', '#c9b79a', '#9a4a37', '#7e8f86', '#d9c59a', '#f2ede2'], // Main Street Victorians (guess mix)
-  roof: '#8d8f8f',        // flat roofs
-  roofPitched: '#4b4f56', // slate and dark shingle (guess)
+  roof: '#7d7f80',        // flat roofs
+  roofPitched: '#4a4744', // dark slate and shingle (tour)
   trim: '#ece8de',        // white trim / cornice band
   base: '#6f675d',        // stone base course
   glass: '#3f4656',       // window glass

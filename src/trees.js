@@ -12,7 +12,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { palette, solidMaterial } from './look.js';
 import { toPts, inside, rng } from './geom.js';
 
-const CELL = 250, FAR = 1600;
+const CELL = 250, FAR = 800;
 
 // color = per-vertex shade; aTint = how much the per-tree colour applies (crown 1, trunk 0)
 function part(geo, color, tint, smoothFrom = null) {
@@ -48,6 +48,10 @@ export function buildTrees(data, heightAt, buildings, ground) {
   const inBuilding = (x, z) => buildings.grid.at(x, z).some(b => inside(b.rings, x, z));
   const free = (x, z) => !ground.blocked(x, z) && ![[0, 0], [2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]].some(([a, b]) => inBuilding(x + a, z + b));
   for (let i = 0; i < data.trees.length; i += 2) if (!inBuilding(data.trees[i], data.trees[i + 1])) pts.push([data.trees[i], data.trees[i + 1], r() < 0.15 ? 1 : 0]);
+  // Ursinus: real tree tops from the 2024 LiDAR canopy, [x, z, height], within LR metres of the origin; the
+  // scatter below only fills in beyond that radius.
+  const lt = data.ltrees || [], LR = lt.length ? 1100 : 0;
+  for (let i = 0; i < lt.length; i += 3) if (!inBuilding(lt[i], lt[i + 1])) pts.push([lt[i], lt[i + 1], r() < 0.05 ? 1 : 0, lt[i + 2]]); // campus trees are mostly broadleaf (tour)
 
   // clustered scatter: jittered grid, kept where a low-frequency noise field is high (groves) and the ground is free
   const ph = [r() * 6.3, r() * 6.3, r() * 6.3];
@@ -57,7 +61,7 @@ export function buildTrees(data, heightAt, buildings, ground) {
     for (const [x, z] of ring[0]) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
     for (let x = x0; x < x1; x += step) for (let z = z0; z < z1; z += step) {
       const px = x + r() * step, pz = z + r() * step;
-      if (grove(px, pz) + r() * 0.5 < keep || !inside(ring, px, pz) || !free(px, pz)) continue;
+      if (Math.hypot(px, pz) < LR || grove(px, pz) + r() * 0.5 < keep || !inside(ring, px, pz) || !free(px, pz)) continue;
       pts.push([px, pz, r() < conifers ? 1 : 0]);
     }
   };
@@ -80,10 +84,13 @@ export function buildTrees(data, heightAt, buildings, ground) {
   for (const lists of cells.values()) lists.forEach((list, kind) => {
     if (!list.length) return;
     const mesh = new THREE.InstancedMesh(protos[kind], material, list.length);
-    list.forEach(([x, z], i) => {
-      const s = 0.75 + r() * 0.55;
+    list.forEach(([x, z, , h], i) => {
+      // LiDAR height sets the vertical scale (prototypes stand ~7 m); crowns widen less than they grow, so big
+      // old campus trees get tall trunks and broad crowns without turning into giant cartoon stumps
+      const sy = h ? Math.min(3.2, Math.max(0.7, h / 7.2)) : (0.75 + r() * 0.55) * (0.9 + r() * 0.25);
+      const s = h ? (kind ? 0.45 + 0.25 * sy : 0.55 + 0.5 * sy) : sy / (0.9 + r() * 0.25);
       q.setFromAxisAngle(up, r() * Math.PI * 2);
-      m4.compose(new THREE.Vector3(x, heightAt(x, z) - 0.15, z), q, new THREE.Vector3(s, s * (0.9 + r() * 0.25), s));
+      m4.compose(new THREE.Vector3(x, heightAt(x, z) - 0.15, z), q, new THREE.Vector3(s, sy, s));
       mesh.setMatrixAt(i, m4);
       col.copy(kind ? conifer : crowns[Math.floor(r() * crowns.length)]).offsetHSL((r() - 0.5) * 0.04, (r() - 0.5) * 0.08, (r() - 0.5) * 0.06);
       mesh.setColorAt(i, col);

@@ -1,13 +1,107 @@
 {
-  "_about": "Hand fixes applied by tools/ursinus_names.py after fetch_campus.py. Keys are OSM ids. 'st' is the wall style (see palette.styles in src/look.js). Every value marked in _note as a guess needs checking against photos or LiDAR.",
-  "buildings": {
-    "w244908909": { "name": "Beardwood, Paisley and Stauffer Halls", "_note": "one OSM footprint covers all three halls" },
-    "w244908892": { "name": "The Quad: Brodbeck, Curtis and Wilkinson", "_note": "one OSM footprint covers the Quad" },
-    "w244903357": { "st": "marble", "h": 15, "_note": "Pennsylvania blue marble (archive). Height a guess" },
-    "w244908911": { "st": "stone", "_note": "Myrin Library is stone (confirmed); colour a guess" },
-    "w244910130": { "st": "stone", "_note": "Berman: stone 1921 library building; colour a guess" },
-    "w244908932": { "st": "stone", "_note": "Kaleidoscope: local stone and copper panels; colour a guess" },
-    "w1255050687": { "st": "mica", "_note": "Schellhase: mica-stone gables and metal panels; colour a guess" },
-    "w1255050689": { "h": 12, "_note": "field house / tennis building; OSM gave no height, 12 m a guess" }
+ "_about": "Hand fixes applied by tools/ursinus_names.py. Keys are OSM ids (also applied to LiDAR roof-level parts '<id>p<n>'). 'st' is the wall style in src/look.js palette.styles. Materials checked against the official interactive campus tour (massinteract.com/ursinus-college) on 2026-12-11; hex values are eyeballed from it.",
+ "buildings": {
+  "w244908909": {
+   "name": "Beardwood, Paisley and Stauffer Halls",
+   "st": "fieldstone",
+   "_note": "one OSM footprint for all three; brown fieldstone, dark roofs (tour)"
+  },
+  "w244908892": {
+   "name": "The Quad: Brodbeck, Curtis and Wilkinson",
+   "st": "fieldstone",
+   "_note": "one OSM footprint; fieldstone (tour)"
+  },
+  "w244903357": {
+   "st": "graystone",
+   "_note": "Bomberger: light grey rough stone, slate roof (tour)"
+  },
+  "w244908911": {
+   "st": "tanstone",
+   "_note": "Myrin: tan ashlar stone, flat roof (tour)"
+  },
+  "w244908923": {
+   "st": "tanstone",
+   "_note": "Pfahler: tan stone, classical, white cupola (tour)"
+  },
+  "w244910130": {
+   "st": "graystone2",
+   "_note": "Berman: grey-brown stone with white portico (tour)"
+  },
+  "w244908932": {
+   "st": "kaleido",
+   "_note": "Kaleidoscope: grey stone, tall textured fly tower (tour)"
+  },
+  "w1255050687": {
+   "st": "slate",
+   "_note": "Schellhase: dark slate-grey stone gables, warm wood-look panels, glass (tour)"
+  },
+  "w244903358": {
+   "st": "glass",
+   "_note": "Wismer: glass curtain walls and white panels (tour)"
+  },
+  "w244908903": {
+   "st": "brick",
+   "_note": "Olin: red brick (Connor)"
+  },
+  "w771964284": {
+   "st": "brick2",
+   "_note": "Reimert: orange-red brick, tan stair towers, balconies (tour)"
+  },
+  "w1580819846": {
+   "st": "fieldstone",
+   "_note": "Ritter: brown fieldstone with brown panels, dark hipped roof (tour)"
+  },
+  "w244910136": {
+   "st": "fieldstone",
+   "_note": "Corson: guess"
+  },
+  "w1255050688": {
+   "st": "precast",
+   "_note": "Floy Lewis Bakes Center / Helfferich: light tan precast and glass (tour)"
+  },
+  "w1255050689": {
+   "st": "precast",
+   "_note": "field house; guess matching Bakes"
+  },
+  "w244910152": {
+   "st": "brick"
+  },
+  "w244908931": {
+   "st": "brick"
+  },
+  "L1153": {
+   "name": "North, Richter and New Halls",
+   "st": "brick2",
+   "_note": "traced from LiDAR; no OSM footprint. Which block is which hall is a guess; label as in the tour"
+  },
+  "L1178": {
+   "name": "North, Richter and New Halls",
+   "st": "brick2",
+   "_note": "traced from LiDAR; no OSM footprint. Which block is which hall is a guess; label as in the tour"
+  },
+  "L1195": {
+   "name": "North, Richter and New Halls",
+   "st": "brick2",
+   "_note": "traced from LiDAR; no OSM footprint. Which block is which hall is a guess; label as in the tour"
+  },
+  "L1234": {
+   "name": "North, Richter and New Halls",
+   "st": "brick2",
+   "_note": "traced from LiDAR; no OSM footprint. Which block is which hall is a guess; label as in the tour"
+  },
+  "L1227": {
+   "name": "Innovation and Discovery Center and Thomas Hall",
+   "st": "idc",
+   "_note": "traced from LiDAR west of Pfahler; split between IDC and Thomas is a guess. Tour: tan stone plus red-brown brick and glass"
+  },
+  "L1235": {
+   "name": "Innovation and Discovery Center and Thomas Hall",
+   "st": "idc",
+   "_note": "traced from LiDAR west of Pfahler; split between IDC and Thomas is a guess. Tour: tan stone plus red-brown brick and glass"
+  },
+  "w244908932p4": {
+   "st": "flytower",
+   "_note": "Kaleidoscope fly tower (24 m, LiDAR); textured brown-grey (tour)"
   }
+ }
 }

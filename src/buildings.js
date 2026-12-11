@@ -143,19 +143,36 @@ export function buildBuildings(data, heightAt, skip = new Set()) {
     // buildings, else the town default. Each building jitters its value a little.
     const ar = Math.abs(area(outer));
     const small = SMALL.has(b.kind) || (!b.c && ar < 260 && b.h < 12);
-    const wallHex = b.st ? palette.styles[b.st] : b.c ? palette.styles.brick
+    const wallHex = b.st ? palette.styles[b.st] : b.c ? palette.styles.fieldstone
       : small ? palette.houses[Math.floor(hash(b.id + 'h') * palette.houses.length)] : palette.wall;
     const wc = new THREE.Color(wallHex), whsl = {}; wc.getHSL(whsl);
     const wall = new THREE.Color().setHSL(whsl.h, whsl.s, whsl.l + (j - 0.5) * 2 * palette.wallJitter).toArray();
     // facade grammar: floor height from levels, window size and rhythm varied per building
     const fh = b.lv ? Math.min(5, Math.max(2.8, (b.h - 1.5) / b.lv)) : small ? 2.9 : 3.6;
-    const ww = small ? 1.0 : 1.2 + hash(b.id + 'w') * 0.8, style = [fh, ww, ww + (small ? 1.8 : 1.1 + hash(b.id + 'b') * 1.4), 0];
+    const glassy = palette.glassy.includes(b.st);
+    const ww = glassy ? 2.6 : small ? 1.0 : 1.2 + hash(b.id + 'w') * 0.8, style = [fh, ww, ww + (glassy ? 0.25 : small ? 1.8 : 1.1 + hash(b.id + 'b') * 1.4), 0];
 
     const roofShape = b.roof || (small ? 'gabled' : null); // houses get a gable even when OSM has no roof:shape
     const box = roofShape ? obb(outer) : null;
     const pitched = box && rings.length === 1 && area(outer) / box[6] > 0.72;
-    if (pitched) {
-      const rise = Math.min(box[5] / 2 * Math.tan(THREE.MathUtils.degToRad(small ? 35 : 28)), b.h * 0.45), eave = top - rise;
+    // LiDAR gives the measured eave; else a pitch of 28-35 degrees over the short side
+    const riseOf = bx => b.eave != null ? Math.max(1, b.h - b.eave) : Math.min(bx[5] / 2 * Math.tan(THREE.MathUtils.degToRad(small ? 35 : 28)), b.h * 0.45);
+    if (b.roof && !pitched && rings.length === 1 && b.eave != null) {
+      // pitched roof over an irregular footprint: a hip "skirt" from the outline at the eave up to an inset outline
+      const rise = Math.max(1, b.h - b.eave), eave = top - rise;
+      const halfW = Math.max(1.5, 2 * Math.abs(area(outer)) / outer.reduce((L, p, i) => L + Math.hypot(outer[(i + 1) % outer.length][0] - p[0], outer[(i + 1) % outer.length][1] - p[1]), 0));
+      const inn = inset(outer, Math.min(halfW * 0.85, rise / Math.tan(THREE.MathUtils.degToRad(25))));
+      for (const r of rings) walls(B, r, foot, eave, base, eave - base, wall, 1, style);
+      const rc = rgb(palette.roofPitched, 0.92 + j * 0.16);
+      for (let i = 0; i < outer.length; i++) {
+        const n = (i + 1) % outer.length, a = outer[i], c = outer[n], ia = inn[i], ic = inn[n];
+        const e1 = new THREE.Vector3(c[0] - a[0], 0, c[1] - a[1]), e2 = new THREE.Vector3(ia[0] - a[0], rise, ia[1] - a[1]);
+        const nn = e1.clone().cross(e2).normalize(); if (nn.y < 0) nn.negate();
+        B.quad([[a[0], eave, a[1]]], [[c[0], eave, c[1]]], [[ic[0], top, ic[1]]], [[ia[0], top, ia[1]]], nn.toArray(), rc);
+      }
+      cap(B, [inn], top, rc);
+    } else if (pitched) {
+      const rise = riseOf(box), eave = top - rise;
       for (const r of rings) walls(B, r, foot, eave, base, eave - base, wall, 1, style);
       pitchedRoof(B, box, roofShape, eave, rise, wall, rgb(palette.roofPitched, 0.92 + j * 0.16), base);
     } else if (area(outer) > 80) { // flat roof with a 0.7 m parapet

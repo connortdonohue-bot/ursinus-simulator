@@ -67,13 +67,14 @@ def main():
         r = b['rings'][0]
         cx = sum(r[0::2]) / (len(r) // 2); cz = sum(r[1::2]) / (len(r) // 2)
         if any(inside(a['rings'], cx, cz) for a in campus): b['c'] = 1; flagged += 1
+        else: b.pop('c', None)
 
     # 3. hand fixes
     fixed = 0
     if os.path.exists(FIXES):
         fx = json.load(open(FIXES)).get('buildings', {})
         for b in d['buildings']:
-            f = fx.get(b['id'])
+            f = fx.get(b['id']) or fx.get(b['id'].split('p')[0])
             if f:
                 b.update({k: v for k, v in f.items() if not k.startswith('_')}); fixed += 1
 

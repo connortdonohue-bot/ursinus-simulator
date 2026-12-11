@@ -14,6 +14,23 @@ python3 tools/serve.py 5390
 Desktop: click to look, WASD to walk, Shift to run, Space to jump. Phone: left thumb walks (push far to run),
 right thumb looks, plus Run and Jump buttons. URL options: `?spawn=x,z`, `?yaw=radians`, `?nostart`.
 
+## v2 (2026-12-11): LiDAR and the campus tour
+
+- Terrain, building heights, roof shapes and tree positions now come from the 2024 USGS 3DEP LiDAR
+  (PA_17County_2024, about 12 points per m2). Tiles live outside the repo in ~/ursinus-lidar (1.4 GB).
+- About 1,500 buildings with no OSM outline were traced from the LiDAR roofs (ids `L<n>`), including the
+  North/Richter/New Hall group and the IDC and Thomas block. Which traced block is which hall is a guess.
+- Multi-level flat roofs are split into parts (ids `<osm id>p<n>`), e.g. the Kaleidoscope's 24 m fly tower.
+- Materials per building were checked against the official interactive tour (massinteract.com/ursinus-college):
+  brown fieldstone (BPS, the Quad, Ritter), tan stone (Myrin, Pfahler), light grey stone (Bomberger), dark slate
+  (Schellhase), glass and white panels (Wismer), red brick (Olin, Reimert, North/Richter/New). Tour photos were
+  used only as reference; none are copied into the game.
+- Bomberger rebuilt: tower at the west corner (LiDAR top 28.6 m), steep south front gable, round turret.
+
+Rebuild order: `fetch_campus.py` → `ursinus_names.py` → copy to `data/ursinus-osm.json` →
+`.venv/bin/python tools/lidar_grids.py ~/ursinus-lidar` → `.venv/bin/python tools/lidar_apply.py` →
+`ursinus_names.py` again (applies data/ursinus-fixes.json).
+
 ## Rebuild the map data
 
 ```sh
