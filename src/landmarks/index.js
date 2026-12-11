@@ -12,13 +12,18 @@ import kaleidoscope from './kaleidoscope.js';
 import reimert from './reimert.js';
 import myrin from './myrin.js';
 import idc from './idc.js';
+import wismer, { wismerPavilion } from './wismer.js';
+import patterson from './patterson.js';
 
 export const LANDMARKS = {
   s4: exampleTower,     // "Tower" in data/sample.json (offline sample only)
   w244903357: bomberger, // Bomberger Memorial Hall
   w1255050687: schellhase, // Schellhase Commons
   w244908911: myrin, // Myrin Library
+  w244903358: wismer, // Wismer Center (its parts p0, p1 too)
+  w1125470132: wismerPavilion, // the patio pavilion behind Wismer
   L1235: idc, // Innovation and Discovery Center (outline traced from LiDAR)
+  w1580819398: patterson, // Patterson Field: the grandstand id carries the whole stadium
   w771964284: reimert, // Reimert Hall (courtyard)
   w244908932: kaleidoscope, // The Kaleidoscope (its parts p3-p6 are skipped too)
 };

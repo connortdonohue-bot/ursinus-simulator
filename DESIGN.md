@@ -116,3 +116,8 @@ picture):
 - Bomberger Hall: front gable turned onto the real south-west facade, projecting entrance porch with red doors, arches
   fixed (they were upside down), stone and slate textures.
 Landmarks total about 15k triangles; frame time about 3.9 ms.
+
+## v5: Wismer Center and Patterson Field (2026-12-11)
+
+- `src/landmarks/wismer.js`: Wismer is built into a slope. The plaza storefront (toward Olin) is a full storey above the north patio, so the model reads both levels from the terrain. Plaza side: a one-storey aluminium storefront with red, green, yellow and teal panels, a deep beige fascia, fieldstone end piers and pink herringbone paving. Patio side: a glass two-storey block cantilevered over leaning ground-floor glass, a white awning, the rust-steel sculpture, picnic tables, a round tree bed and the small hipped pavilion (OSM w1125470132, now `wismerPavilion`). West block: three storeys. **Guesses:** the panel colour order and bay widths, and the exact break between the 8.6 m and 11.2 m roofs.
+- `src/landmarks/patterson.js`: the whole stadium hangs off the grandstand's OSM id (w1580819398). It has a red six-lane track, turf with football and lacrosse lines and a gold 50-yard line, yellow goalposts and soccer goals, fence banners, the gold and red home grandstand with the "URSINUS" / "HOME OF THE BEARS" press box, aluminium visitor bleachers, six light poles, a scoreboard and benches. The turf and track were replaced in 2023 (ursinus.edu athletics). **Guesses:** the lane count, where the poles and scoreboard stand, and the visitor stand's size. The midfield logo is a plain red and black disc, not the college's bear artwork.
