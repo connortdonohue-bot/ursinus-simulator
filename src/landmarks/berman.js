@@ -1,12 +1,15 @@
 // landmarks/berman.js: the Philip and Muriel Berman Museum of Art: the 1921 stone library and its 1989 addition.
 //
 // Sources: the tour's "Berman Museum" panorama and the 2024 LiDAR (tools/lidar_frame.py w244910130: an 11-12 m
-// hipped/gabled core, 9-10 m to the north, a 4-5 m wing to the south, a 12-14 m round drum). The front: a curved,
+// hipped/gabled core, 9-10 m to the north, a 4-5 m wing to the south, a 12-14 m round drum). The back (south): a curved,
 // one-storey white addition raised on a plinth, with a dark granite frame around glass doors, banner panels, a slate
 // roof sweeping up to a white drum, broad steps with a centre rail, a white retaining wall lettered "BERMAN MUSEUM
 // OF ART", and beside it the old library's grey fieldstone gable with an arched window and white sash windows. A paved
 // plaza with a flower bed and a tall dark stone sculpture faces it. Guesses: how the old library's roofs meet, the
 // back of the building, and the drum's size.
+// Orientation (checked against the tour's "Sculpture Garden" view, where Bomberger stands to the right of the portico):
+// the 1921 pedimented entrance faces north (v0) onto the terrace; the curved 1989 addition and the flower-bed plaza are
+// the back (south, v1).
 import { MAT, makeKit } from './kit.js';
 
 const STONE = '#77716a', WHITE = '#ece9e2', GRANITE = '#55585a', SLATE = '#4a4e54', TRIM = '#f1efe9', GLASS_F = '#2f3a42';
@@ -19,10 +22,9 @@ export default function berman(ctx) {
   // ---- the 1921 library: a stone hall with a gable to each end, and a cross-wing whose gable faces the plaza
   const HALL = [-12, -17.9, 13.6, -0.5], WING = [4.5, -0.5, 15.2, 12.2];
   box(HALL[0], HALL[1], HALL[2], HALL[3], -1.6, 8.4, STONE, MAT.fieldstone);
-  gable(HALL[0], HALL[1], HALL[2], HALL[3], 8.4, 12.4, 'u', SLATE, MAT.shingle, 0.45, [STONE, MAT.fieldstone]);
+  gable(HALL[0], HALL[1], HALL[2], HALL[3], 8.4, 12.4, 'u', SLATE, MAT.shingle, 0.45, null, 6);              // hipped
   box(WING[0], WING[1], WING[2], WING[3], -1.6, 7.2, STONE, MAT.fieldstone);
   gable(WING[0], WING[1], WING[2], WING[3], 7.2, 11.2, 'v', SLATE, MAT.shingle, 0.45, [STONE, MAT.fieldstone]);
-  for (const s of ['v0']) for (const y of [1.4, 5.2]) windows(HALL, s, -10.5, 12, y, 2.2, 1.15, 3.2, { frame: TRIM, glass: GLASS_F, mullion: 0.55 });
   for (const s of ['u0', 'u1']) windows(HALL, s, -16.5, -2, 1.4, 2.2, 1.15, 3, { frame: TRIM, glass: GLASS_F, mullion: 0.55 });
   windows(WING, 'u1', 0, 11, 1.4, 2.2, 1.15, 3, { frame: TRIM, glass: GLASS_F, mullion: 0.55 });
   // the plaza gable: two sash windows and an arched window above
@@ -74,5 +76,68 @@ export default function berman(ctx) {
   for (let i = 0; i < 60; i++) { const a = i * 2.39996, r = 1.3 + 3.9 * Math.sqrt(i / 60); cyl(-4 + Math.cos(a) * r, 31 + Math.sin(a) * r, 0.32, 0.3, 0.5, i % 6 ? '#e7c024' : '#b3242a', MAT.plain, 5); }
   box(-4.6, 30.5, -3.4, 31.5, 0.3, 1.2, '#7d6a5a', MAT.fieldstone);
   box(-4.3, 30.65, -3.5, 31.25, 1.2, 6.4, '#3d4044', MAT.ashlar);                                    // sculpture
+  buildFront(k, ctx, HALL);
   return k.mesh();
+}
+
+// The front (north) face: the 1921 library's pedimented entrance pavilion over a terrace with sloped skylights.
+// From the tour's "Sculpture Garden" panorama: white pilasters and cornice, "Berman Museum of Art" on the frieze, a
+// clock in the pediment, a stone arch around a fanlight over white double doors, round-arched windows along the
+// stone front, a granite-paved terrace with a walk between glass skylights to the galleries below, steel rails and
+// sculpture on plinths.
+function buildFront(k, ctx, HALL) {
+  const { box, quad, tri, cyl, sign, gable } = k, V = HALL[1];
+  const lvl = (u, v) => { const a = 0.4706, [x, z] = [65.7 + u * Math.cos(a) - v * Math.sin(a), 8.2 + u * Math.sin(a) + v * Math.cos(a)]; return ctx.heightAt(x, z) - ctx.building.base; };
+  const T = Math.max(0, lvl(0.8, -27));                         // the terrace level
+  const arch = (u, v, y, w, h, frame = true) => {             // a round-headed window on the v0 face at v
+    const r = w / 2, top = y + h - r;
+    if (frame) box(u - r - 0.14, v - 0.07, u + r + 0.14, v, y - 0.14, top, TRIM, MAT.plain);
+    box(u - r, v - 0.12, u + r, v - 0.05, y, top, '#3a4650', MAT.glass, 0.5);
+    for (let i = 0; i < 10; i++) {
+      const a0 = Math.PI * i / 10, a1 = Math.PI * (i + 1) / 10, P = (a, rr, d) => [u + Math.cos(a) * rr, top + Math.sin(a) * rr, v - d];
+      tri(P(0, 0, 0.12), P(a0, r, 0.12), P(a1, r, 0.12), '#3a4650', MAT.glass);
+      if (frame) quad(P(a0, r, 0.07), P(a1, r, 0.07), P(a1, r + 0.3, 0.07), P(a0, r + 0.3, 0.07), '#6f6860', MAT.ashlar);  // stone voussoirs
+    }
+  };
+  for (const u of [-9.6, -7.1, 8.6, 11.1]) arch(u, V, T + 1.6, 1.6, 3.6);
+  // entrance pavilion
+  const P0 = -4.4, P1 = 6.0, PV = -19.8, EAVE = T + 7.6, cu = (P0 + P1) / 2;
+  box(P0, PV, P1, V, -1.6, EAVE, '#6f675e', MAT.fieldstone);
+  for (const u of [P0, P1 - 1.1]) box(u, PV - 0.2, u + 1.1, PV + 0.3, T, EAVE - 0.9, TRIM, MAT.plain);           // pilasters
+  box(P0 - 0.3, PV - 0.45, P1 + 0.3, V, EAVE - 1.6, EAVE, TRIM, MAT.plain);                                       // entablature
+  sign('Berman Museum of Art', cu, EAVE - 0.95, PV - 0.45, 'v0', 8.2, 0.75, { color: '#2b2b2b', font: "'Oak Sans', 'Helvetica Neue', Arial, sans-serif", weight: '600' });
+  // pediment with a clock
+  quad([P0 - 0.3, EAVE, PV - 0.45], [P1 + 0.3, EAVE, PV - 0.45], [cu, EAVE + 2.7, PV - 0.45], [cu, EAVE + 2.7, PV - 0.45], '#e9e5dc', MAT.plain);
+  gable(P0 - 0.3, PV - 0.45, P1 + 0.3, V + 2, EAVE, EAVE + 2.7, 'v', SLATE, MAT.shingle, 0.35);
+  for (let i = 0; i < 20; i++) {                                                                               // clock face
+    const a0 = i / 20 * Math.PI * 2, a1 = (i + 1) / 20 * Math.PI * 2, C = (a, r, d) => [cu + Math.cos(a) * r, EAVE + 1.2 + Math.sin(a) * r, PV - d];
+    tri(C(0, 0, 0.5), C(a0, 0.5, 0.5), C(a1, 0.5, 0.5), '#f6f4ef', MAT.plain);
+    quad(C(a0, 0.5, 0.49), C(a1, 0.5, 0.49), C(a1, 0.62, 0.49), C(a0, 0.62, 0.49), '#2b2b2b', MAT.plain);
+  }
+  for (const [d, len] of [[0, 0.4], [Math.PI / 2, 0.3]]) quad([cu - 0.03, EAVE + 1.2, PV - 0.53], [cu + 0.03, EAVE + 1.2, PV - 0.53], [cu + Math.sin(d) * len + 0.03, EAVE + 1.2 + Math.cos(d) * len, PV - 0.53], [cu + Math.sin(d) * len - 0.03, EAVE + 1.2 + Math.cos(d) * len, PV - 0.53], '#222', MAT.plain);
+  // the stone arch, fanlight and white doors
+  const AW = 4.2, ar = AW / 2, ay = T + 3.6;
+  for (let i = 0; i < 14; i++) {
+    const a0 = Math.PI * i / 14, a1 = Math.PI * (i + 1) / 14, Q = (a, rr, d) => [cu + Math.cos(a) * rr, ay + Math.sin(a) * rr, PV - d];
+    quad(Q(a0, ar, 0.06), Q(a1, ar, 0.06), Q(a1, ar + 0.55, 0.06), Q(a0, ar + 0.55, 0.06), '#6a625a', MAT.ashlar);
+    tri(Q(0, 0, 0.08), Q(a0, ar, 0.08), Q(a1, ar, 0.08), '#3a4650', MAT.glass);
+    if (i % 2 === 0) quad(Q(a0, 0.3, 0.1), Q(a0, ar, 0.1), Q(a0 + 0.02, ar, 0.1), Q(a0 + 0.02, 0.3, 0.1), TRIM, MAT.plain);
+  }
+  box(cu - ar, PV - 0.1, cu + ar, PV, T, ay, TRIM, MAT.plain);
+  box(cu - 1.0, PV - 0.16, cu + 1.0, PV - 0.08, T + 0.05, T + 2.9, '#f2f0ea', MAT.wood);
+  for (const du of [-0.5, 0.5]) box(cu + du - 0.32, PV - 0.2, cu + du + 0.32, PV - 0.14, T + 1.3, T + 2.7, '#3a4650', MAT.glass, 0);
+  for (const du of [-1.6, 1.6]) box(cu + du - 0.35, PV - 0.16, cu + du + 0.35, PV - 0.08, T + 0.3, T + 3.3, '#3a4650', MAT.glass, 0.35);
+  box(P1 + 0.3, V - 0.12, P1 + 2.1, V - 0.04, T + 1.6, T + 5.2, '#2f5a3e', MAT.plain);                        // banner
+  // the terrace: paving, a walk between sloped skylights, rails, planters and sculpture
+  box(-14, -31, 16.5, PV, -1.6, T + 0.06, '#b9b6ae', MAT.concrete, 0, { skip: ['b'] });
+  for (const [u0, u1] of [[-13.5, -2.6], [4.2, 16]]) {
+    quad([u0, T + 0.06, -29.5], [u1, T + 0.06, -29.5], [u1, T + 1.1, -23.5], [u0, T + 1.1, -23.5], '#9fc4c9', MAT.glass, 1.2);
+    box(u0, -23.5, u1, -22.8, T, T + 1.1, '#c9c4ba', MAT.concrete);
+    const ru = u0 < 0 ? u1 + 0.1 : u0 - 0.1;
+    box(ru - 0.03, -30, ru + 0.03, -22.8, T + 0.9, T + 1.05, '#c9cdd0', MAT.metal);
+    for (let v = -30; v <= -23; v += 1.75) box(ru - 0.03, v - 0.03, ru + 0.03, v + 0.03, T, T + 1.0, '#c9cdd0', MAT.metal);
+  }
+  box(-12.5, -22.6, -5.5, -21.0, T, T + 0.6, '#c9c4ba', MAT.concrete); box(7.5, -22.6, 14.5, -21.0, T, T + 0.6, '#c9c4ba', MAT.concrete);  // planters
+  box(9.5, -26.5, 11, -25, T, T + 1.0, '#d4cfc5', MAT.concrete);                                               // plinth
+  for (const [du, dv, h] of [[0, 0, 1.9], [0.45, 0.2, 1.7], [-0.4, 0.3, 1.8], [0.1, -0.35, 1.6]]) cyl(10.25 + du, -25.75 + dv, 0.2, T + 1.0, T + 1.0 + h, '#3b3530', MAT.plain, 6);
 }
