@@ -5,7 +5,7 @@
 // rubble stone in blue-grey, brown and rust, cream concrete pilasters framing narrow window bays on the projecting
 // bays, solid stone side wings with rows of slit windows, a metal coping, a curved cantilevered concrete canopy on one
 // thick column over the entrance, "MYRIN LIBRARY" on one dark plaque, and broad concrete steps and terraces.
-// The entrance side (south-west, toward the campus centre) is a guess.
+// The entrance is on the north-east face (v0), as Connor confirmed; the old south-west placement was wrong.
 import { MAT, makeKit } from './kit.js';
 
 const STONE = '#857563', CREAM = '#ddd4c2', GLASS_F = '#2c3236', DARK = '#2d2f31', COPING = '#9da1a3', CONC = '#cfcabf';
@@ -38,25 +38,27 @@ export default function myrin(ctx) {
   slits(MAIN, 'v0', -20, -12.2); slits(MAIN, 'v0', 13.2, 20.6); slits(MAIN, 'v1', -20, -12.2); slits(MAIN, 'v1', 13.2, 20.6);
   slits(MAIN, 'u0', -14, 14); slits(MAIN, 'u1', -14, 14);
 
-  // the entrance (front, v = 17.2): doors, the curved canopy on its column, plaques, steps and terraces
-  box(-9.6, 17.2, -6.8, 17.35, 0, 2.7, DARK, MAT.plain);
-  box(-9.45, 17.3, -8.25, 17.42, 0.05, 2.6, GLASS_F, MAT.glass, 0); box(-8.15, 17.3, -6.95, 17.42, 0.05, 2.6, GLASS_F, MAT.glass, 0);
+  // the entrance (north-east face, v = -17.8, per Connor): doors, the curved canopy on its column, the plaque, steps
+  // and terraces. Built with v mirrored: m(v) puts what was at +v on the far face.
+  const m = v => -v - 0.6, mb = (u0, v0, u1, v1, ...r) => box(u0, Math.min(m(v0), m(v1)), u1, Math.max(m(v0), m(v1)), ...r);
+  mb(-9.6, 17.2, -6.8, 17.35, 0, 2.7, DARK, MAT.plain);
+  mb(-9.45, 17.3, -8.25, 17.42, 0.05, 2.6, GLASS_F, MAT.glass, 0); mb(-8.15, 17.3, -6.95, 17.42, 0.05, 2.6, GLASS_F, MAT.glass, 0);
   const cv = [], N = 10; // canopy outline: straight back edge, a curved front edge, thin at the tips
   for (let i = 0; i <= N; i++) { const t = i / N, u = -11.6 + t * 10.6; cv.push([u, 17.2 + 2.2 + 0.9 * Math.sin(t * Math.PI)]); }
   for (let i = 0; i < N; i++) {
     const [ua, va] = cv[i], [ub, vb] = cv[i + 1];
-    quad([ua, 3.9, 17.2], [ub, 3.9, 17.2], [ub, 3.9, vb], [ua, 3.9, va], CREAM, MAT.concrete);
-    quad([ua, 3.55, 17.2], [ub, 3.55, 17.2], [ub, 3.7, vb], [ua, 3.7, va], CREAM, MAT.concrete);
-    quad([ua, 3.7, va], [ub, 3.7, vb], [ub, 3.9, vb], [ua, 3.9, va], CREAM, MAT.concrete);
+    quad([ua, 3.9, m(17.2)], [ub, 3.9, m(17.2)], [ub, 3.9, m(vb)], [ua, 3.9, m(va)], CREAM, MAT.concrete);
+    quad([ua, 3.55, m(17.2)], [ub, 3.55, m(17.2)], [ub, 3.7, m(vb)], [ua, 3.7, m(va)], CREAM, MAT.concrete);
+    quad([ua, 3.7, m(va)], [ub, 3.7, m(vb)], [ub, 3.9, m(vb)], [ua, 3.9, m(va)], CREAM, MAT.concrete);
   }
-  cyl(-2.4, 19.2, 0.45, 0, 3.6, CREAM, MAT.concrete, 10);
-  box(-11.9, 17.0, -1.8, 18.0, 4.6, 5.3, '#2a2c2e', MAT.plain);                            // one plaque over the doors
-  sign('MYRIN LIBRARY', -6.85, 4.95, 18.0, 'v1', 9.6, 0.6, { color: '#d9e3e0', font: "'Times New Roman', Georgia, serif", weight: 'bold' });
-  box(-13, 17.2, 4, 21.5, -0.8, 0.45, CONC, MAT.concrete, 0, { skip: ['b'] });             // landing
-  box(-13, 21.5, 4, 22.4, -0.8, 0.3, CONC, MAT.concrete, 0, { skip: ['b'] });              // steps
-  box(-13, 22.4, 4, 23.3, -0.8, 0.15, CONC, MAT.concrete, 0, { skip: ['b'] });
-  box(4.5, 17.4, 12, 20, -0.8, 0.9, CONC, MAT.concrete, 0, { skip: ['b'] });               // seating terraces
-  box(4.5, 20, 12, 22.6, -0.8, 0.45, CONC, MAT.concrete, 0, { skip: ['b'] });
-  for (const u of [-13, 4]) box(u, 17.4, u + 0.06, 21.5, 0.45, 1.5, DARK, MAT.rail);
+  cyl(-2.4, m(19.2), 0.45, 0, 3.6, CREAM, MAT.concrete, 10);
+  mb(-11.9, 17.0, -1.8, 18.0, 4.6, 5.3, '#2a2c2e', MAT.plain);                             // one plaque over the doors
+  sign('MYRIN LIBRARY', -6.85, 4.95, m(18.0), 'v0', 9.6, 0.6, { color: '#d9e3e0', font: "'Times New Roman', Georgia, serif", weight: 'bold' });
+  mb(-13, 17.2, 4, 21.5, -0.8, 0.45, CONC, MAT.concrete, 0, { skip: ['b'] });              // landing
+  mb(-13, 21.5, 4, 22.4, -0.8, 0.3, CONC, MAT.concrete, 0, { skip: ['b'] });               // steps
+  mb(-13, 22.4, 4, 23.3, -0.8, 0.15, CONC, MAT.concrete, 0, { skip: ['b'] });
+  mb(4.5, 17.4, 12, 20, -0.8, 0.9, CONC, MAT.concrete, 0, { skip: ['b'] });                // seating terraces
+  mb(4.5, 20, 12, 22.6, -0.8, 0.45, CONC, MAT.concrete, 0, { skip: ['b'] });
+  for (const u of [-13, 4]) mb(u, 17.4, u + 0.06, 21.5, 0.45, 1.5, DARK, MAT.rail);
   return k.mesh();
 }
