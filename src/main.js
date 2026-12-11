@@ -81,6 +81,27 @@ async function main() {
   }
   player.look(params.has('yaw') ? +params.get('yaw') : 0.25, -0.12);
   installTouch({ player, dom: canvas });
+
+  // Places: quick travel to any named campus building (button, or the P key). Lands you on the nearest free
+  // ground in front of the building, facing it.
+  const places = [...new Map(buildings.records.filter(b => b.name && data.buildings.find(d => d.id === b.id)?.c)
+    .map(b => [b.name, b])).values()].sort((a, b) => a.name.localeCompare(b.name));
+  const list = $('places-list');
+  const goTo = b => {
+    const cx = (b.box[0] + b.box[2]) / 2, cz = (b.box[1] + b.box[3]) / 2, r = Math.hypot(b.box[2] - b.box[0], b.box[3] - b.box[1]) / 2 + 22;
+    for (let k = 0; k < 64; k++) { // walk round the building looking for a free spot, starting from the south
+      const a = Math.PI / 2 + k * 0.4, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+      const free = (px, pz) => !buildings.grid.at(px, pz).some(o => inside(o.rings, px, pz));
+      const ux = (x - cx) / r, uz = (z - cz) / r; // the camera sits behind the player, so keep that clear too
+      if (free(x, z) && free(x + ux * 5, z + uz * 5) && free(x - ux * 6, z - uz * 6)) { player.go(x, z); player.look(Math.atan2(x - cx, z - cz), -0.1); break; }
+    }
+    $('places').classList.remove('open');
+  };
+  for (const b of places) { const li = document.createElement('button'); li.textContent = b.name; li.onclick = () => goTo(b); list.appendChild(li); }
+  const togglePlaces = () => { $('places').classList.toggle('open'); if ($('places').classList.contains('open')) document.exitPointerLock?.(); };
+  $('btn-places').onclick = togglePlaces;
+  $('btn-bike').onclick = () => player.toggleBike();
+  addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat) togglePlaces(); if (e.code === 'Escape') $('places').classList.remove('open'); });
   const minimap = installMinimap({ data, player });
 
   // place names: the smallest named area under the player, at most 4 times a second

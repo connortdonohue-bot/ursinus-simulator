@@ -13,11 +13,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { palette, solidMaterial, paint } from './look.js';
 import { inside, closest } from './geom.js';
 
-const R = 0.35, WALK = 4.2, SPRINT = 9, STRIDE = 1.5, DIST = 4.5, EYE = 1.55;
+// Ursinus: brisker than a real walk so the campus doesn't feel empty; a bike (B) for crossing it fast
+const R = 0.35, WALK = 6, SPRINT = 11, BIKE = 17, STRIDE = 1.7, DIST = 4.0, EYE = 1.6;
 
 export function createPlayer({ camera, dom, heightAt, buildings }) {
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
-  const st = { yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
+  const st = { yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false, bike: false };
   const keys = new Set();
   const touch = { x: 0, y: 0, run: false }; // set by touch.js: x right, y forward (-1..1)
   const jump = () => { if (st.ground) { st.vy = 5; st.ground = false; } };
@@ -35,9 +36,23 @@ export function createPlayer({ camera, dom, heightAt, buildings }) {
   const feet = [foot(), foot()];
   const rig = new THREE.Group();
   rig.add(body, ...feet);
+  // the bike: two wheels, a frame and handlebars in Ursinus Red, merged into one mesh
+  const tire = '#1d1d1f';
+  const bike = new THREE.Mesh(mergeGeometries([
+    paint(new THREE.TorusGeometry(0.34, 0.045, 6, 18).rotateY(Math.PI / 2).translate(0, 0.36, -0.55), tire),
+    paint(new THREE.TorusGeometry(0.34, 0.045, 6, 18).rotateY(Math.PI / 2).translate(0, 0.36, 0.55), tire),
+    paint(new THREE.BoxGeometry(0.06, 0.06, 1.1).translate(0, 0.62, 0), palette.body),
+    paint(new THREE.BoxGeometry(0.06, 0.5, 0.06).rotateX(-0.3).translate(0, 0.5, 0.2), palette.body),
+    paint(new THREE.BoxGeometry(0.06, 0.55, 0.06).rotateX(0.35).translate(0, 0.62, -0.48), palette.body),
+    paint(new THREE.BoxGeometry(0.55, 0.05, 0.05).translate(0, 0.92, -0.42), tire),
+    paint(new THREE.BoxGeometry(0.2, 0.06, 0.3).translate(0, 0.86, 0.25), tire),
+  ].map(g => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); return g; })), mat);
+  bike.visible = false;
+  rig.add(bike);
+  function toggleBike() { st.bike = !st.bike; bike.visible = st.bike; document.body.classList.toggle('biking', st.bike); }
 
   // ---- input
-  addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'Space') jump(); });
+  addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'Space') jump(); if (e.code === 'KeyB' && !e.repeat) toggleBike(); });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
   dom.addEventListener('click', () => dom.requestPointerLock?.());
@@ -80,7 +95,7 @@ export function createPlayer({ camera, dom, heightAt, buildings }) {
     st.sprint = keys.has('ShiftLeft') || keys.has('ShiftRight') || touch.run;
     const x0 = pos.x, z0 = pos.z;
     if (move.lengthSq() > 0) {
-      move.normalize().multiplyScalar((st.sprint ? SPRINT : WALK) * mag * dt);
+      move.normalize().multiplyScalar((st.bike ? BIKE * (st.sprint ? 1.3 : 1) : st.sprint ? SPRINT : WALK) * mag * dt);
       pos.add(move);
       const want = Math.atan2(-move.x, -move.z); // turn toward where it walks
       st.yaw += Math.atan2(Math.sin(want - st.yaw), Math.cos(want - st.yaw)) * Math.min(1, dt * 12);
@@ -97,8 +112,14 @@ export function createPlayer({ camera, dom, heightAt, buildings }) {
     const swing = Math.sin(st.phase * Math.PI * 2) * Math.min(1, moved / dt / WALK);
     rig.position.copy(pos);
     rig.rotation.y = st.yaw;
-    body.position.y = st.ground ? Math.abs(swing) * 0.05 : 0;
-    feet.forEach((f, i) => { const s = i ? swing : -swing; f.position.set(i ? 0.13 : -0.13, 0.06 + Math.max(0, s) * 0.12, -s * 0.32); });
+    if (st.bike) { // seated: body up on the saddle, feet turn the pedals
+      body.position.y = 0.45;
+      const a = st.phase * Math.PI * 4;
+      feet.forEach((f, i) => { const k = a + i * Math.PI; f.position.set(i ? 0.14 : -0.14, 0.4 + Math.sin(k) * 0.16, 0.05 + Math.cos(k) * 0.16); });
+    } else {
+      body.position.y = st.ground ? Math.abs(swing) * 0.05 : 0;
+      feet.forEach((f, i) => { const s = i ? swing : -swing; f.position.set(i ? 0.13 : -0.13, 0.06 + Math.max(0, s) * 0.12, -s * 0.32); });
+    }
 
     // camera: orbit the pivot, pull in when blocked
     const pivot = new THREE.Vector3(pos.x, pos.y + EYE, pos.z);
@@ -110,12 +131,12 @@ export function createPlayer({ camera, dom, heightAt, buildings }) {
     camera.position.copy(pivot).addScaledVector(dir, st.camDist);
     rig.visible = st.camDist > 1.2; // pressed against a wall: don't fill the screen with the back of the character
     camera.lookAt(pivot);
-    const fov = (camera.aspect < 1 ? 75 : 55) + (st.sprint && moved > 0 ? 4 : 0);
+    const fov = (camera.aspect < 1 ? 72 : 58) + ((st.sprint || st.bike) && moved > 0 ? 5 : 0);
     if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
   }
 
   return {
-    rig, pos, state: st, update, touch, jump,
+    rig, pos, state: st, update, touch, jump, toggleBike,
     go(x, z) { pos.set(x, heightAt(x, z), z); st.vy = 0; },
     look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },
   };

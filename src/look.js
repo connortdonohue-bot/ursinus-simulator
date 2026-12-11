@@ -31,6 +31,9 @@ export const palette = {
     idc: '#8e4f3a',        // IDC: red-brown brick with glass
     flytower: '#7c6f62',   // Kaleidoscope's fly tower
   },
+  // wall material drawn by the facade shader: 0 paint/stucco, 1 brick, 2 rough stone/fieldstone, 3 cut stone,
+  // 4 clapboard, 5 curtain wall. Unstyled campus buildings get 2, Main Street houses 4 (or 1 when painted brick).
+  mats: { fieldstone: 2, graystone: 2, slate: 2, graystone2: 3, tanstone: 3, kaleido: 3, precast: 3, flytower: 3, brick: 1, brick2: 1, idc: 1, glass: 5 },
   glassy: ['glass', 'idc'],       // styles drawn with near-continuous glazing
   houses: ['#e9e3d3', '#c9b79a', '#9a4a37', '#7e8f86', '#d9c59a', '#f2ede2'], // Main Street Victorians (guess mix)
   roof: '#7d7f80',        // flat roofs

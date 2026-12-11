@@ -85,3 +85,9 @@ Curtis and Wilkinson. The "Ace Bailey Tennis Courts" footprint looks like an ind
 2. Model the priority landmarks from photos: Schellhase, Olin, Wismer, Kaleidoscope, the athletic fields.
 3. Draw missing footprints (New Hall, IDC, Thomas).
 4. Vendor three.js, then publish to GitHub Pages (only after Connor says go).
+
+## v3 (detail and movement)
+- Walk 6 m/s, sprint 11 (Shift), bike 17 (B key or Bike button). Camera 4 m behind, FOV 58 (72 on phones).
+- Places menu (P key or button) jumps to any named campus building.
+- Facade shader: per-building wall material (brick coursing, fieldstone, ashlar, clapboard, curtain wall, stucco), arched stone windows with mullions and sills, shutters on houses, doors with canopies and steps, slate/shingle roof courses, chimneys and rooftop units. Detail fades with distance.
+- Frame time about 3.6 ms on the Mac.

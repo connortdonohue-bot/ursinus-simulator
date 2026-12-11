@@ -65,6 +65,20 @@
   .touch #place { left: 12px; transform: none; font-size: 18px; max-width: calc(100vw - 150px); }
   .touch #credit { font-size: 8px; }
 
+  /* places menu and the top buttons */
+  #topbtns { position: fixed; left: 12px; top: max(12px, env(safe-area-inset-top)); display: flex; gap: 6px; }
+  #topbtns button { font: 400 16px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; padding: 9px 14px 7px;
+    background: var(--red); color: var(--white); border: 0; border-bottom: 3px solid var(--gold); border-radius: 3px; cursor: pointer; }
+  .biking #btn-bike { background: var(--gold); color: var(--black); }
+  #places { position: fixed; left: 12px; top: calc(max(12px, env(safe-area-inset-top)) + 44px); width: min(320px, calc(100vw - 24px));
+    max-height: 70vh; overflow: auto; background: rgb(255 255 255 / .96); border-top: 4px solid var(--red); border-radius: 3px; display: none; }
+  #places.open { display: block; }
+  #places .head { font: 400 20px/1 var(--display); text-transform: uppercase; color: var(--red); padding: 12px 14px 6px; }
+  #places button { display: block; width: 100%; text-align: left; font: 600 14px/1.3 var(--body); padding: 9px 14px; border: 0;
+    border-top: 1px solid #eee; background: none; cursor: pointer; color: var(--black); }
+  #places button:hover { background: #fdf0d8; }
+  .touch #place { top: calc(max(14px, env(safe-area-inset-top)) + 44px); }
+
   /* touch controls (only on touch devices) */
   #stick, .tbtn { display: none; }
   .touch .tbtn { display: grid; }
@@ -84,17 +98,19 @@
 <canvas id="view" tabindex="0"></canvas>
 <div id="place" class="hud"></div>
 <canvas id="minimap" class="hud" width="300" height="300"></canvas>
-<div id="hint" class="hud">Click to look · <b>WASD</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>Esc</b> mouse</div>
+<div id="hint" class="hud">Click to look · <b>WASD</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>B</b> bike · <b>P</b> places</div>
 <div id="credit" class="hud">© OpenStreetMap contributors</div>
 <div id="stick"><div id="knob"></div></div>
 <button id="btn-run" class="tbtn">Run</button>
 <button id="btn-jump" class="tbtn">Jump</button>
+<div id="topbtns"><button id="btn-places">Places</button><button id="btn-bike">Bike</button></div>
+<div id="places"><div class="head">Go to</div><div id="places-list"></div></div>
 <div id="loading">
   <h1>Ursinus <span>Simulator</span></h1>
   <p class="sub">Walk the campus in Collegeville, Pennsylvania, from Schellhase Commons to Patterson Field.</p>
   <div class="track"><div id="bar"></div></div><div id="status">Loading</div>
   <button id="start">Start exploring</button>
-  <div class="keys desk"><b>WASD</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>Mouse</b> look</div>
+  <div class="keys desk"><b>WASD</b> walk · <b>Shift</b> run · <b>B</b> bike · <b>P</b> places · <b>Mouse</b> look</div>
   <div class="keys phone">Left thumb: walk · Right thumb: look</div>
   <div class="tag">Prototype · Map data © OpenStreetMap contributors</div>
 </div>
