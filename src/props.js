@@ -4,14 +4,14 @@
 // - LOVE statue: OSM way 774641298 ("Love Statue", tourism=artwork), centre at about (48, -165). Letter colours and
 //   facing are a GUESS until checked against a photo.
 // - Bear statue: "outside Schellhase Commons at the campus entrance" (landmark notes). Exact spot, size and pose are
-//   a GUESS: bronze bear on a stone plinth just north of Schellhase.
+//   from the tour: a bronze bear on a rough stone in the Schellhase entrance plaza. Pose is a guess.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, solidMaterial } from './look.js';
 
 export const PROPS = {
   love: { x: 48, z: -165, yaw: 0 },
-  bear: { x: 92, z: 84, yaw: Math.PI },
+  bear: { x: 70.9, z: 109.1, yaw: 0.6252 + Math.PI / 2 }, // in the Schellhase plaza (tour photo)
 };
 
 function clean(g) {

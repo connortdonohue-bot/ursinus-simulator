@@ -91,3 +91,28 @@ Curtis and Wilkinson. The "Ace Bailey Tennis Courts" footprint looks like an ind
 - Places menu (P key or button) jumps to any named campus building.
 - Facade shader: per-building wall material (brick coursing, fieldstone, ashlar, clapboard, curtain wall, stucco), arched stone windows with mullions and sills, shutters on houses, doors with canopies and steps, slate/shingle roof courses, chimneys and rooftop units. Detail fades with distance.
 - Frame time about 3.6 ms on the Mac.
+
+## v4 (hand-built hero buildings)
+Connor: "just cause you added more windows doesn't make it good"; Schellhase and the Kaleidoscope are modern, Reimert has an
+interior courtyard. Six buildings are now hand-modelled in `src/landmarks/`, each from the tour panoramas (reference only,
+nothing copied into the game) plus the LiDAR massing printed by `tools/lidar_frame.py` (and `tools/lidar_peek.py` for a
+picture):
+- `kit.js`: modelling kit in each building's own frame, plus one textured landmark material (cedar siding, fieldstone,
+  coursed rubble, ashlar, split-face block, glass with mullions, metal panels, standing seam, shingle, the Kaleidoscope
+  tile, railings) and a canvas atlas for lettering. `collideRects` replaces a footprint's collision so courtyards and
+  plazas are walkable.
+- Schellhase Commons: cedar, glass upper floor, dark fascia, fieldstone tower, maroon panel with the gold U, lettering,
+  roof-terrace pergola, plaza with bands, lamp posts and the bear (moved into the plaza).
+- The Kaleidoscope: tiled slab on four columns over the glass lobby, fieldstone pier, block fly tower with its light
+  slot, stone walls, metal roofs. GUESS: which face the photo shows and how far the north roof runs; the slab was put
+  where the photo shows it rather than strictly where the LiDAR has it.
+- Reimert Hall: U of three-storey brick wings with open galleries, stair piers, white stairs, shingle roofs and chimneys,
+  closed by the two-storey east block; courtyard with tables, benches, lamp post and trees, open through two corner
+  passages. GUESS: stair positions.
+- Myrin Library: coursed rubble stone, cream pilasters and window bays, slit-windowed side wings, curved canopy, MYRIN /
+  LIBRARY plaques, steps and terraces. GUESS: entrance side.
+- Innovation and Discovery Center (L1235, LiDAR outline): copper-tan panels, tall two-floor windows, louvred top floor,
+  recessed glass ground floor, canopy, Discovery Plaza wall. L1227 is now "Thomas Hall" (stone). GUESS: names split.
+- Bomberger Hall: front gable turned onto the real south-west facade, projecting entrance porch with red doors, arches
+  fixed (they were upside down), stone and slate textures.
+Landmarks total about 15k triangles; frame time about 3.9 ms.

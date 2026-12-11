@@ -90,14 +90,14 @@
    "_note": "traced from LiDAR; no OSM footprint. Which block is which hall is a guess; label as in the tour"
   },
   "L1227": {
-   "name": "Innovation and Discovery Center and Thomas Hall",
-   "st": "idc",
-   "_note": "traced from LiDAR west of Pfahler; split between IDC and Thomas is a guess. Tour: tan stone plus red-brown brick and glass"
+   "name": "Thomas Hall",
+   "st": "fieldstone",
+   "note": "LiDAR-traced; the older stone wing the IDC was added to (tour photo). Name is a guess."
   },
   "L1235": {
-   "name": "Innovation and Discovery Center and Thomas Hall",
+   "name": "Innovation and Discovery Center",
    "st": "idc",
-   "_note": "traced from LiDAR west of Pfahler; split between IDC and Thomas is a guess. Tour: tan stone plus red-brown brick and glass"
+   "note": "LiDAR-traced; hand-built landmark src/landmarks/idc.js"
   },
   "w244908932p4": {
    "st": "flytower",

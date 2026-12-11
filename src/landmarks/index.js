@@ -7,10 +7,20 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { palette, paint, solidMaterial } from '../look.js';
 import exampleTower from './example.js';
 import bomberger from './bomberger.js';
+import schellhase from './schellhase.js';
+import kaleidoscope from './kaleidoscope.js';
+import reimert from './reimert.js';
+import myrin from './myrin.js';
+import idc from './idc.js';
 
 export const LANDMARKS = {
   s4: exampleTower,     // "Tower" in data/sample.json (offline sample only)
   w244903357: bomberger, // Bomberger Memorial Hall
+  w1255050687: schellhase, // Schellhase Commons
+  w244908911: myrin, // Myrin Library
+  L1235: idc, // Innovation and Discovery Center (outline traced from LiDAR)
+  w771964284: reimert, // Reimert Hall (courtyard)
+  w244908932: kaleidoscope, // The Kaleidoscope (its parts p3-p6 are skipped too)
 };
 
 export function buildLandmarks(records, heightAt) {

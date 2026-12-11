@@ -159,7 +159,7 @@ export function buildBuildings(data, heightAt, skip = new Set()) {
     const rec = { id: b.id, name: b.name, rings, base, top, h: b.h, box: [x0, z0, x1, z1] };
     records.push(rec);
     grid.add(rec, x0, z0, x1, z1);
-    if (skip.has(b.id)) continue;
+    if (skip.has(b.id) || skip.has(String(b.id).replace(/p\d+$/, ''))) continue; // a landmark replaces its roof-level parts too
     extruded++;
 
     const key = `${Math.floor((x0 + x1) / 2 / CHUNK)},${Math.floor((z0 + z1) / 2 / CHUNK)}`;
