@@ -8,7 +8,8 @@
 // plaza with a flower bed and a tall dark stone sculpture faces it. Guesses: how the old library's roofs meet, the
 // back of the building, and the drum's size.
 // Orientation (checked against the tour's "Sculpture Garden" view, where Bomberger stands to the right of the portico):
-// the 1921 pedimented entrance faces north (v0) onto the terrace; the curved 1989 addition and the flower-bed plaza are
+// the 1921 pedimented entrance faces north (v0) onto a terrace that is the roof of a curved glass gallery facing
+// Main Street (from Connor's photo); the curved 1989 addition and the flower-bed plaza are
 // the back (south, v1).
 import { MAT, makeKit } from './kit.js';
 
@@ -21,11 +22,15 @@ export default function berman(ctx) {
 
   // ---- the 1921 library: a stone hall with a gable to each end, and a cross-wing whose gable faces the plaza
   const HALL = [-12, -17.9, 13.6, -0.5], WING = [4.5, -0.5, 15.2, 12.2];
-  box(HALL[0], HALL[1], HALL[2], HALL[3], -1.6, 8.4, STONE, MAT.fieldstone);
-  gable(HALL[0], HALL[1], HALL[2], HALL[3], 8.4, 12.4, 'u', SLATE, MAT.shingle, 0.45, null, 6);              // hipped
+  const lvl = (u, v) => { const a = 0.4706, [x, z] = [65.7 + u * Math.cos(a) - v * Math.sin(a), 8.2 + u * Math.sin(a) + v * Math.cos(a)]; return ctx.heightAt(x, z) - ctx.building.base; };
+  const T = Math.max(0, lvl(0.8, -30)), G = T + 4.2;            // street level in front; the museum floor (gallery roof)
+  box(HALL[0], HALL[1], HALL[2], HALL[3], -1.6, G + 6.0, STONE, MAT.fieldstone);
+  box(HALL[0] - 0.2, HALL[1] - 0.2, HALL[2] + 0.2, HALL[3] + 0.2, G + 5.5, G + 6.0, TRIM, MAT.plain);       // white cornice
+  gable(HALL[0], HALL[1], HALL[2], HALL[3], G + 6.0, G + 8.6, 'u', SLATE, MAT.shingle, 0.5, null, 5);        // hipped
+  for (const u of [-10.6, 12.2]) box(u - 0.7, -10, u + 0.7, -8.6, G + 6, G + 9.8, STONE, MAT.fieldstone);   // end chimneys
   box(WING[0], WING[1], WING[2], WING[3], -1.6, 7.2, STONE, MAT.fieldstone);
   gable(WING[0], WING[1], WING[2], WING[3], 7.2, 11.2, 'v', SLATE, MAT.shingle, 0.45, [STONE, MAT.fieldstone]);
-  for (const s of ['u0', 'u1']) windows(HALL, s, -16.5, -2, 1.4, 2.2, 1.15, 3, { frame: TRIM, glass: GLASS_F, mullion: 0.55 });
+  for (const s of ['u0', 'u1']) windows(HALL, s, -16.5, -2, G + 1.0, 2.6, 1.3, 3, { frame: TRIM, glass: GLASS_F, mullion: 0.65 });
   windows(WING, 'u1', 0, 11, 1.4, 2.2, 1.15, 3, { frame: TRIM, glass: GLASS_F, mullion: 0.55 });
   // the plaza gable: two sash windows and an arched window above
   windows(WING, 'v1', 6.6, 13.2, FL + 0.6, 2.0, 1.15, 3.3, { frame: TRIM, glass: GLASS_F, mullion: 0.55 });
@@ -37,7 +42,6 @@ export default function berman(ctx) {
     tri([au, 8.4, av + 0.1], [au + Math.cos(a0) * 0.7, 8.4 + Math.sin(a0) * 0.7, av + 0.1], [au + Math.cos(a1) * 0.7, 8.4 + Math.sin(a1) * 0.7, av + 0.1], GLASS_F, MAT.glass);
     tri([au + Math.cos(a0) * 0.7, 8.4 + Math.sin(a0) * 0.7, av + 0.06], [au + Math.cos(a1) * 0.7, 8.4 + Math.sin(a1) * 0.7, av + 0.06], [au + Math.cos((a0 + a1) / 2) * 0.88, 8.4 + Math.sin((a0 + a1) / 2) * 0.88, av + 0.06], TRIM, MAT.plain);
   }
-  box(14.6, -12, 15.8, -10.8, 8, 14.2, STONE, MAT.fieldstone);                                          // chimney
 
   // ---- the 1989 addition: a curved white front on a plinth, a slate roof sweeping up to a white drum
   const N = 16, U0 = -17.8, U1 = 4.5, BACK = -0.5, front = t => 15.4 + 2.5 * Math.sin(t * Math.PI);  // v of the front
@@ -76,7 +80,7 @@ export default function berman(ctx) {
   for (let i = 0; i < 60; i++) { const a = i * 2.39996, r = 1.3 + 3.9 * Math.sqrt(i / 60); cyl(-4 + Math.cos(a) * r, 31 + Math.sin(a) * r, 0.32, 0.3, 0.5, i % 6 ? '#e7c024' : '#b3242a', MAT.plain, 5); }
   box(-4.6, 30.5, -3.4, 31.5, 0.3, 1.2, '#7d6a5a', MAT.fieldstone);
   box(-4.3, 30.65, -3.5, 31.25, 1.2, 6.4, '#3d4044', MAT.ashlar);                                    // sculpture
-  buildFront(k, ctx, HALL);
+  buildFront(k, HALL, T, G);
   return k.mesh();
 }
 
@@ -85,10 +89,8 @@ export default function berman(ctx) {
 // clock in the pediment, a stone arch around a fanlight over white double doors, round-arched windows along the
 // stone front, a granite-paved terrace with a walk between glass skylights to the galleries below, steel rails and
 // sculpture on plinths.
-function buildFront(k, ctx, HALL) {
+function buildFront(k, HALL, S, T) {   // S: street level, T: the museum floor on the terrace
   const { box, quad, tri, cyl, sign, gable } = k, V = HALL[1];
-  const lvl = (u, v) => { const a = 0.4706, [x, z] = [65.7 + u * Math.cos(a) - v * Math.sin(a), 8.2 + u * Math.sin(a) + v * Math.cos(a)]; return ctx.heightAt(x, z) - ctx.building.base; };
-  const T = Math.max(0, lvl(0.8, -27));                         // the terrace level
   const arch = (u, v, y, w, h, frame = true) => {             // a round-headed window on the v0 face at v
     const r = w / 2, top = y + h - r;
     if (frame) box(u - r - 0.14, v - 0.07, u + r + 0.14, v, y - 0.14, top, TRIM, MAT.plain);
@@ -99,9 +101,9 @@ function buildFront(k, ctx, HALL) {
       if (frame) quad(P(a0, r, 0.07), P(a1, r, 0.07), P(a1, r + 0.3, 0.07), P(a0, r + 0.3, 0.07), '#6f6860', MAT.ashlar);  // stone voussoirs
     }
   };
-  for (const u of [-9.6, -7.1, 8.6, 11.1]) arch(u, V, T + 1.6, 1.6, 3.6);
+  for (const u of [-10.6, -8.3, -6.0, 8.3, 10.6, 12.9]) arch(u, V, T + 1.2, 1.5, 3.4);
   // entrance pavilion
-  const P0 = -4.4, P1 = 6.0, PV = -19.8, EAVE = T + 7.6, cu = (P0 + P1) / 2;
+  const P0 = -4.4, P1 = 6.0, PV = -19.8, EAVE = T + 6.0, cu = (P0 + P1) / 2;
   box(P0, PV, P1, V, -1.6, EAVE, '#6f675e', MAT.fieldstone);
   for (const u of [P0, P1 - 1.1]) box(u, PV - 0.2, u + 1.1, PV + 0.3, T, EAVE - 0.9, TRIM, MAT.plain);           // pilasters
   box(P0 - 0.3, PV - 0.45, P1 + 0.3, V, EAVE - 1.6, EAVE, TRIM, MAT.plain);                                       // entablature
@@ -116,7 +118,7 @@ function buildFront(k, ctx, HALL) {
   }
   for (const [d, len] of [[0, 0.4], [Math.PI / 2, 0.3]]) quad([cu - 0.03, EAVE + 1.2, PV - 0.53], [cu + 0.03, EAVE + 1.2, PV - 0.53], [cu + Math.sin(d) * len + 0.03, EAVE + 1.2 + Math.cos(d) * len, PV - 0.53], [cu + Math.sin(d) * len - 0.03, EAVE + 1.2 + Math.cos(d) * len, PV - 0.53], '#222', MAT.plain);
   // the stone arch, fanlight and white doors
-  const AW = 4.2, ar = AW / 2, ay = T + 3.6;
+  const AW = 3.6, ar = AW / 2, ay = T + 3.1;
   for (let i = 0; i < 14; i++) {
     const a0 = Math.PI * i / 14, a1 = Math.PI * (i + 1) / 14, Q = (a, rr, d) => [cu + Math.cos(a) * rr, ay + Math.sin(a) * rr, PV - d];
     quad(Q(a0, ar, 0.06), Q(a1, ar, 0.06), Q(a1, ar + 0.55, 0.06), Q(a0, ar + 0.55, 0.06), '#6a625a', MAT.ashlar);
@@ -128,14 +130,27 @@ function buildFront(k, ctx, HALL) {
   for (const du of [-0.5, 0.5]) box(cu + du - 0.32, PV - 0.2, cu + du + 0.32, PV - 0.14, T + 1.3, T + 2.7, '#3a4650', MAT.glass, 0);
   for (const du of [-1.6, 1.6]) box(cu + du - 0.35, PV - 0.16, cu + du + 0.35, PV - 0.08, T + 0.3, T + 3.3, '#3a4650', MAT.glass, 0.35);
   box(P1 + 0.3, V - 0.12, P1 + 2.1, V - 0.04, T + 1.6, T + 5.2, '#2f5a3e', MAT.plain);                        // banner
-  // the terrace: paving, a walk between sloped skylights, rails, planters and sculpture
-  box(-14, -31, 16.5, PV, -1.6, T + 0.06, '#b9b6ae', MAT.concrete, 0, { skip: ['b'] });
-  for (const [u0, u1] of [[-13.5, -2.6], [4.2, 16]]) {
-    quad([u0, T + 0.06, -29.5], [u1, T + 0.06, -29.5], [u1, T + 1.1, -23.5], [u0, T + 1.1, -23.5], '#9fc4c9', MAT.glass, 1.2);
-    box(u0, -23.5, u1, -22.8, T, T + 1.1, '#c9c4ba', MAT.concrete);
-    const ru = u0 < 0 ? u1 + 0.1 : u0 - 0.1;
-    box(ru - 0.03, -30, ru + 0.03, -22.8, T + 0.9, T + 1.05, '#c9cdd0', MAT.metal);
-    for (let v = -30; v <= -23; v += 1.75) box(ru - 0.03, v - 0.03, ru + 0.03, v + 0.03, T, T + 1.0, '#c9cdd0', MAT.metal);
+  // the curved glass gallery under the terrace (seen from Main Street): full-height glass on a white base, a mural
+  // inside, a white roof edge with a steel rail, uplights; steps up to the terrace on the west end
+  const cv = u => -19.9 - 10.5 * (1 - ((u - 0.8) / 17.5) ** 2), N = 22, MUR = ['#5f8f6a', '#b8665e', '#c9aa5e', '#5f7fa8', '#7f9f5f', '#9a5f72', '#c48a5a', '#4f8f8a'];
+  const cp = [];
+  for (let i = 0; i <= N; i++) { const u = -16.7 + 35 * i / N; cp.push([u, cv(u)]); }
+  k.prism([...cp, [18.3, PV], [-16.7, PV]], T - 0.35, T, '#f3f2ee', MAT.plain, 0, { top: '#b9b6ae', topMat: MAT.concrete });   // the gallery roof = terrace
+  for (let i = 0; i < N; i++) {
+    const [ua, va] = cp[i], [ub, vb] = cp[i + 1], L = Math.hypot(ub - ua, vb - va), nu = (vb - va) / L, nv = -(ub - ua) / L;  // outward
+    box(ua - nu * 2.2 - 0.12, va - nv * 2.2 - 0.12, ua - nu * 2.2 + 0.12, va - nv * 2.2 + 0.12, S, T - 0.35, '#f3f2ee', MAT.plain);  // inner columns
+    quad([ua - nu * 0.05, S + 0.35, va - nv * 0.05], [ub - nu * 0.05, S + 0.35, vb - nv * 0.05], [ub - nu * 0.05, T - 0.3, vb - nv * 0.05], [ua - nu * 0.05, T - 0.3, va - nv * 0.05], MUR[(i * 3) % MUR.length], MAT.glass, 0.35);   // the mural shows through the glass
+    quad([ua - nu * 0.1, T - 0.3, va - nv * 0.1], [ub - nu * 0.1, T - 0.3, vb - nv * 0.1], [ub - nu * 0.1, T + 0.1, vb - nv * 0.1], [ua - nu * 0.1, T + 0.1, va - nv * 0.1], '#f3f2ee', MAT.plain);  // roof edge
+    quad([ua - nu * 0.05, S, va - nv * 0.05], [ub - nu * 0.05, S, vb - nv * 0.05], [ub - nu * 0.05, S + 0.35, vb - nv * 0.05], [ua - nu * 0.05, S + 0.35, va - nv * 0.05], '#d9d6cf', MAT.concrete);
+    box(ua - 0.05, va - 0.05, ua + 0.05, va + 0.05, T + 0.1, T + 1.1, '#c9cdd0', MAT.metal);                    // rail posts
+    quad([ua, T + 1.05, va], [ub, T + 1.05, vb], [ub, T + 1.12, vb], [ua, T + 1.12, va], '#c9cdd0', MAT.metal);
+    box(ua + nu * 0.4 - 0.08, va + nv * 0.4 - 0.08, ua + nu * 0.4 + 0.08, va + nv * 0.4 + 0.08, S, S + 0.12, '#fff3c4', MAT.plain);   // uplights
+  }
+  for (let i = 0; i < 11; i++) box(-21.5 + i * 0.4, -26.5, -16.2, -22.5, S - 1.6, S + (i + 1) * (T - S) / 11, '#bdb7ab', MAT.concrete);  // west steps
+  // terrace on the gallery roof: a walk to the doors between sloped skylights
+  for (const [u0, u1] of [[-13, -2.6], [4.2, 15]]) {
+    quad([u0, T + 0.06, -27.5], [u1, T + 0.06, -27.5], [u1, T + 1.0, -22.5], [u0, T + 1.0, -22.5], '#9fc4c9', MAT.glass, 1.2);
+    box(u0, -22.5, u1, -21.9, T, T + 1.0, '#c9c4ba', MAT.concrete);
   }
   box(-12.5, -22.6, -5.5, -21.0, T, T + 0.6, '#c9c4ba', MAT.concrete); box(7.5, -22.6, 14.5, -21.0, T, T + 0.6, '#c9c4ba', MAT.concrete);  // planters
   box(9.5, -26.5, 11, -25, T, T + 1.0, '#d4cfc5', MAT.concrete);                                               // plinth
