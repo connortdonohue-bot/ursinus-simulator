@@ -16,6 +16,7 @@ import wismer, { wismerPavilion } from './wismer.js';
 import patterson from './patterson.js';
 import pfahler from './pfahler.js';
 import bakes from './bakes.js';
+import berman from './berman.js';
 import { thomas, corson, sprankle } from './era1970.js';
 
 export const LANDMARKS = {
@@ -28,6 +29,7 @@ export const LANDMARKS = {
   L1235: idc, // Innovation and Discovery Center (outline traced from LiDAR)
   w1580819398: patterson, // Patterson Field: the grandstand id carries the whole stadium
   w1255050688: bakes, // Floy Lewis Bakes Center and Helfferich Hall (its part p18 too)
+  w244910130: berman, // Berman Museum of Art
   w244908923: pfahler, // Pfahler Hall of Science
   L1227: thomas, // Thomas Hall (outline traced from LiDAR)
   w244910136: corson, // Corson Hall
