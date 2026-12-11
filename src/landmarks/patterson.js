@@ -4,16 +4,17 @@
 // Sources: the OSM pitch outline (an oval of about 169 x 97 m, frame below), the 2024 LiDAR (a flat bowl about 7.6 m
 // below campus), the Ursinus athletics facilities page (turf and track replaced in summer 2023; football, soccer,
 // lacrosse and track) and the tour's "Patterson Field" panorama: green turf with white football lines and blue
-// lacrosse lines, a red track, yellow football goalposts, a soccer goal, a red bear's-head logo at midfield, black
+// lacrosse lines, a red track, yellow football goalposts, a soccer goal, a red bear's-head logo at midfield (drawn here as the Ursinus shield instead), black
 // banners on the fence ("URSINUS COLLEGE", "THIS IS BEAR COUNTRY", "URSINUS ATHLETICS"), the home grandstand in
 // alternating gold and red sections under a cream press box signed "URSINUS" and "HOME OF THE BEARS", low aluminium
 // visitor bleachers, a scoreboard behind the west end and tall light poles. Guesses: the number of lanes (6), where
-// the poles and scoreboard stand, and the visitor bleachers' size. The midfield logo is a plain red and black disc,
-// not the college's bear artwork.
+// the poles and scoreboard stand, and the visitor bleachers' size. The midfield shield is drawn here, not
+// copied from the college's bear artwork.
 import { MAT, makeKit, collideRects } from './kit.js';
 
 const TURF = '#3f8a3c', TURF_D = '#377d35', TRACK = '#b24a3b', WHITE = '#f2f2ee', GOLD = '#e0b13a', RED = '#a3243a';
 const BLUE = '#5c8fd6', DARK = '#1e1f22', ALU = '#b9bec4', CREAM = '#e6dcc4', YEL = '#f3cf2b';
+const ANGLE = -0.4589;
 const CV = -10;                    // the track's centre line, in v
 const STR = 84.39 / 2, R0 = 36.5;  // half the straight, inner radius
 const LANES = 6, LW = 1.22;
@@ -32,7 +33,7 @@ function oval(r, n = 72) {
 }
 
 export default function patterson(ctx) {
-  const k = makeKit(ctx, { origin: [216.9, -299.6], angle: -0.4589 });
+  const k = makeKit(ctx, { origin: [216.9, -299.6], angle: ANGLE });
   const { box, prism, quad, cyl, sign } = k;
   const { building } = ctx;
   const G = ctx.heightAt(216.9, -299.6) - building.base;   // the bowl's level, in the model's y
@@ -61,8 +62,6 @@ export default function patterson(ctx) {
   }
   flat(-0.08, CV - HW, 0.08, CV + HW, y + 0.003, GOLD);                                                       // gold 50-yard line
   flat(-HL, CV + 7.5, HL, CV + 7.62, y + 0.002, BLUE); flat(-HL, CV - 7.62, HL, CV - 7.5, y + 0.002, BLUE);       // lacrosse lines
-  cyl(0, CV, 9.5, y, y + 0.004, DARK, MAT.plain, 40); cyl(0, CV, 8.7, y, y + 0.008, RED, MAT.plain, 40);           // midfield logo (simplified)
-  cyl(-1.8, CV - 1.5, 2.2, y, y + 0.012, DARK, MAT.plain, 20); cyl(2.6, CV - 2.4, 1.2, y, y + 0.014, GOLD, MAT.plain, 12);
 
   // ---- goalposts and soccer goals
   for (const s of [-1, 1]) {
@@ -134,5 +133,39 @@ export default function patterson(ctx) {
   for (const s of [-1, 1]) box(s * 12 - 10, CV + HW + 3.2, s * 12 + 10, CV + HW + 3.8, G + 0.3, G + 0.75, ALU, MAT.metal, 0.6); // team benches
 
   collideRects(building, k, [[gu0, H0, gu1, vb + 2.2], [-15, V0 - 6.5, 15, V0]]);
-  return k.mesh();
+  const group = k.mesh();
+  group.add(midfieldMark(ctx.THREE, k, G + 0.1, building.base));
+  return group;
+}
+
+// The midfield mark: the Ursinus shield (red, gold rim, white "U") over an "URSINUS" wordmark, painted flat on the
+// turf and drawn on a canvas so it stays crisp. Its top points away from the home stand, so it reads from there.
+function midfieldMark(THREE, k, y, base) {
+  const S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const shield = (x, t, w, h) => {                      // flat top, straight sides, curving to a point
+    g.beginPath(); g.moveTo(x - w / 2, t); g.lineTo(x + w / 2, t); g.lineTo(x + w / 2, t + h * 0.5);
+    g.bezierCurveTo(x + w / 2, t + h * 0.8, x + w * 0.18, t + h * 0.92, x, t + h);
+    g.bezierCurveTo(x - w * 0.18, t + h * 0.92, x - w / 2, t + h * 0.8, x - w / 2, t + h * 0.5); g.closePath();
+  };
+  const draw = () => {
+    g.clearRect(0, 0, S, S);
+    shield(512, 40, 640, 760); g.fillStyle = '#111111'; g.fill();          // black outline
+    shield(512, 64, 592, 706); g.fillStyle = '#fcb034'; g.fill();          // gold rim
+    shield(512, 92, 536, 642); g.fillStyle = '#98012e'; g.fill();          // Ursinus red
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = "520px 'Anton', Impact, 'Arial Black', sans-serif"; g.fillText('U', 512, 400);
+    g.font = "150px 'Anton', Impact, 'Arial Black', sans-serif";
+    g.lineWidth = 16; g.strokeStyle = '#111111'; g.strokeText('URSINUS', 512, 905);
+    g.fillStyle = '#fcb034'; g.fillText('URSINUS', 512, 905);
+    tex.needsUpdate = true;
+  };
+  draw(); if (document.fonts) document.fonts.ready.then(draw);
+  const geo = new THREE.PlaneGeometry(19, 19); geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.4, color: 0xdcdcdc,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false });
+  const m = new THREE.Mesh(geo, mat), [x, z] = k.W(0, CV);
+  m.position.set(x, y, z); m.rotation.y = -ANGLE; m.renderOrder = 1;
+  return m;
 }
