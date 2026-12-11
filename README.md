@@ -1,3 +1,21 @@
+# Ursinus Simulator
+
+A walkable 3D model of the Ursinus College campus in Collegeville, Pennsylvania, in the browser. Walk with WASD,
+run with Shift, press B for the bike and P for places. On a phone, use the on-screen controls.
+
+Unofficial fan project; not affiliated with or endorsed by Ursinus College.
+
+Credits and licences:
+- Code: built on the MIT-licensed campus toolkit from Stanford Simulator (see LICENSE). No Stanford game code, data
+  or art is included.
+- Map data: © OpenStreetMap contributors (ODbL). Terrain: USGS 3DEP LiDAR (public domain) via PASDA.
+- Fonts: Oak Sans (SIL Open Font License 1.1, see fonts/OFL.txt); Anton from Google Fonts (OFL).
+- three.js (MIT), loaded from unpkg.
+
+Run locally: `python3 tools/serve.py`, then open the printed address.
+
+---
+
 # Campus toolkit
 
 A small, runnable starter that turns any bounding box into a walkable 3D campus in the browser: real building
