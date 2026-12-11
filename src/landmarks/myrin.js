@@ -4,7 +4,7 @@
 // central bays front and back; the higher returns around it are trees) and the tour's library panoramas: coursed
 // rubble stone in blue-grey, brown and rust, cream concrete pilasters framing narrow window bays on the projecting
 // bays, solid stone side wings with rows of slit windows, a metal coping, a curved cantilevered concrete canopy on one
-// thick column over the entrance, "MYRIN" and "LIBRARY" on dark plaques, and broad concrete steps and terraces.
+// thick column over the entrance, "MYRIN LIBRARY" on one dark plaque, and broad concrete steps and terraces.
 // The entrance side (south-west, toward the campus centre) is a guess.
 import { MAT, makeKit } from './kit.js';
 
@@ -50,10 +50,8 @@ export default function myrin(ctx) {
     quad([ua, 3.7, va], [ub, 3.7, vb], [ub, 3.9, vb], [ua, 3.9, va], CREAM, MAT.concrete);
   }
   cyl(-2.4, 19.2, 0.45, 0, 3.6, CREAM, MAT.concrete, 10);
-  box(-9.3, 17.0, -4.4, 17.45, 4.6, 5.3, '#2a2c2e', MAT.plain);
-  sign('MYRIN', -6.85, 4.95, 17.45, 'v1', 4.4, 0.6, { color: '#d9e3e0', font: "'Times New Roman', Georgia, serif", weight: 'bold' });
-  box(13.6, 14.6, 18.6, 15.05, 4.6, 5.3, '#2a2c2e', MAT.plain);
-  sign('LIBRARY', 16.1, 4.95, 15.05, 'v1', 4.4, 0.6, { color: '#d9e3e0', font: "'Times New Roman', Georgia, serif", weight: 'bold' });
+  box(-11.9, 17.0, -1.8, 18.0, 4.6, 5.3, '#2a2c2e', MAT.plain);                            // one plaque over the doors
+  sign('MYRIN LIBRARY', -6.85, 4.95, 18.0, 'v1', 9.6, 0.6, { color: '#d9e3e0', font: "'Times New Roman', Georgia, serif", weight: 'bold' });
   box(-13, 17.2, 4, 21.5, -0.8, 0.45, CONC, MAT.concrete, 0, { skip: ['b'] });             // landing
   box(-13, 21.5, 4, 22.4, -0.8, 0.3, CONC, MAT.concrete, 0, { skip: ['b'] });              // steps
   box(-13, 22.4, 4, 23.3, -0.8, 0.15, CONC, MAT.concrete, 0, { skip: ['b'] });
